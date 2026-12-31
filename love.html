@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sevgi Sahifasi</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;1,600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+  body { background: #1a0510; color: #fff; min-height: 100vh; overflow-x: hidden; display: flex; flex-direction: column; }
+
+  .bg-video-wrap { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+  .bg-video-wrap iframe { width: 100vw; height: 100vh; object-fit: cover; transform: scale(1.4); filter: brightness(0.45); }
+  .overlay { position: fixed; inset: 0; z-index: -1; background: radial-gradient(circle at center, rgba(80,10,40,0.4), rgba(15,2,10,0.85)); }
+
+  .hearts-container { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .heart { position: absolute; bottom: -30px; color: #ff4d88; font-size: 18px; animation: floatUp linear infinite; opacity: 0.7; }
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(0.8) rotate(0deg); opacity: 0; }
+    20% { opacity: 0.8; }
+    100% { transform: translateY(-110vh) scale(1.3) rotate(360deg); opacity: 0; }
+  }
+
+  header { position: relative; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 15px 18px; background: rgba(0,0,0,0.35); backdrop-filter: blur(10px); }
+  .icon-btn { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 7px 12px; border-radius: 10px; font-size: 18px; cursor: pointer; }
+  .lang-box { position: relative; }
+  .lang-btn { background: #1d74f5; color: #fff; border: none; padding: 7px 14px; border-radius: 10px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(29,116,245,0.4); }
+  .lang-menu { display: none; position: absolute; right: 0; top: 42px; background: #1c1020; border: 1px solid #3c2a42; border-radius: 10px; overflow: hidden; min-width: 90px; z-index: 20; }
+  .lang-menu div { padding: 8px 14px; cursor: pointer; font-size: 14px; }
+  .lang-menu div:hover { background: #ff4d88; }
+
+  #home-screen { position: relative; z-index: 5; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; padding: 40px 20px 60px; }
+  .gold-title { font-family: 'Great Vibes', cursive; font-size: 54px; background: linear-gradient(90deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 4px 20px rgba(212,175,55,0.35); margin-bottom: 10px; }
+  .subtitle { color: #f5d8e5; font-size: 16px; margin-bottom: 30px; letter-spacing: 0.5px; }
+  .btn-main { background: linear-gradient(135deg, #ff3377, #ff6b9d); color: #fff; border: none; padding: 15px 34px; border-radius: 30px; font-size: 17px; font-weight: 600; cursor: pointer; box-shadow: 0 8px 25px rgba(255,51,119,0.5); transition: 0.3s; }
+  .btn-main:active { transform: scale(0.95); }
+
+  #wizard-screen { display: none; position: relative; z-index: 5; flex: 1; flex-direction: column; }
+  .wizard-header { text-align: center; font-weight: 600; font-size: 16px; color: #ffd1e3; }
+  .progress-wrap { padding: 10px 18px 5px; }
+  .step-counter { font-size: 13px; color: #ffb3cd; margin-bottom: 6px; font-weight: 600; }
+  .progress-bars { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; }
+  .p-bar { height: 5px; border-radius: 4px; background: rgba(255,255,255,0.2); transition: 0.3s; }
+  .p-bar.active { background: #ff4d94; box-shadow: 0 0 8px #ff4d94; }
+
+  .chat-area { flex: 1; padding: 15px 16px 30px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; max-width: 600px; width: 100%; margin: 0 auto; }
+  .msg-left { align-self: flex-start; background: rgba(255,255,255,0.12); backdrop-filter: blur(10px); padding: 13px 16px; border-radius: 18px 18px 18px 4px; max-width: 90%; border: 1px solid rgba(255,255,255,0.15); font-size: 14.5px; line-height: 1.5; }
+  .msg-right { align-self: flex-end; background: linear-gradient(135deg, #ff3377, #d62460); padding: 11px 16px; border-radius: 18px 18px 4px 18px; max-width: 85%; font-family: 'Playfair Display', serif; font-style: italic; font-size: 15px; box-shadow: 0 4px 14px rgba(255,51,119,0.3); }
+  .input-box { display: flex; align-items: center; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); border-radius: 25px; padding: 6px 10px 6px 16px; margin-top: 4px; }
+  .input-box input, .long-textarea { flex: 1; background: transparent; border: none; color: #fff; outline: none; font-size: 14.5px; }
+  .long-textarea { width: 100%; min-height: 110px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.25); border-radius: 14px; padding: 12px; resize: none; }
+  .send-btn { background: #ff4d94; border: none; color: #fff; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+
+  .date-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .date-grid select { background: rgba(30,10,25,0.85); color: #fff; border: 1px solid rgba(255,255,255,0.3); padding: 10px; border-radius: 12px; font-size: 14px; outline: none; }
+  .btn-row { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; }
+  .btn-sm { flex: 1; padding: 11px; border-radius: 12px; border: none; font-weight: 600; cursor: pointer; font-size: 14px; }
+  .btn-pink { background: linear-gradient(135deg, #ff3377, #ff6b9d); color: #fff; }
+  .btn-ghost { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+
+  .colors-row { display: flex; gap: 14px; margin: 6px 0; }
+  .color-dot { width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: 0.2s; }
+  .color-dot.selected { border-color: #fff; transform: scale(1.15); }
+
+  .effects-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+  .effect-card { height: 92px; border-radius: 14px; position: relative; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; font-size: 12px; font-weight: 600; cursor: pointer; border: 2px solid rgba(255,255,255,0.2); transition: 0.2s; }
+  .effect-card.selected { border-color: #e6be6b; box-shadow: 0 0 12px rgba(230,190,107,0.6); }
+  .eff-ipak { background: linear-gradient(135deg, #4b0f2d, #8a1f52, #38071f); }
+  .eff-sam { background: radial-gradient(circle at 30% 30%, #ff9eb555 15%, transparent 16%), radial-gradient(circle at 70% 60%, #ffd1a355 20%, transparent 21%), #420c26; }
+  .eff-oltin { background: linear-gradient(160deg, #541430, #2b0717); border-top: 2px solid #d4af37; }
+  .eff-marmar { background: linear-gradient(45deg, #3c0a21 48%, #d4af37 49.5%, #3c0a21 51%); }
+  .eff-yulduz { background: radial-gradient(white 1px, transparent 1.5px), radial-gradient(#ffd1e3 1px, transparent 1.5px), #240614; background-size: 28px 28px; }
+  .eff-atirgul { background: radial-gradient(circle at 20% 20%, #8f1d4c, transparent 40%), radial-gradient(circle at 80% 30%, #701238, transparent 45%), #2e0617; }
+
+  .quote-chip { display: inline-block; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); padding: 8px 13px; border-radius: 16px; margin: 4px 4px 4px 0; font-size: 13px; cursor: pointer; }
+  .quote-chip:hover { background: #ff4d94; }
+
+  .preview-box { background: rgba(0,0,0,0.45); border: 1px solid rgba(230,190,107,0.5); border-radius: 18px; padding: 16px; text-align: center; }
+  .preview-name { font-family: 'Great Vibes', cursive; font-size: 40px; color: #f7d98c; }
+</style>
+</head>
+<body>
+
+<div class="bg-video-wrap"><div id="yt-player"></div></div>
+<div class="overlay"></div>
+<div class="hearts-container" id="hearts"></div>
+
+<header>
+  <button class="icon-btn" id="left-nav-btn" onclick="goHome()">←</button>
+  <div class="wizard-header" id="center-title" style="display:none;">Sevgi sahifasi</div>
+  <div class="lang-box">
+    <button class="lang-btn" id="lang-btn" onclick="toggleLang()">UZ</button>
+    <div class="lang-menu" id="lang-menu">
+      <div onclick="setLang('UZ')">UZ</div>
+      <div onclick="setLang('RUS')">RUS</div>
+      <div onclick="setLang('ENG')">ENG</div>
+    </div>
+  </div>
+</header>
+
+<div id="home-screen">
+  <div class="gold-title">Sevgi Sahifasini</div>
+  <div class="subtitle">Ismi, sizning so'zlaringiz va xatingiz</div>
+  <button class="btn-main" onclick="startWizard()">Yangi sahifa yaratish ♥</button>
+</div>
+
+<div id="wizard-screen">
+  <div class="progress-wrap">
+    <div class="step-counter" id="step-counter">1/9</div>
+    <div class="progress-bars" id="progress-bars">
+      <div class="p-bar active"></div><div class="p-bar"></div><div class="p-bar"></div>
+      <div class="p-bar"></div><div class="p-bar"></div><div class="p-bar"></div>
+      <div class="p-bar"></div><div class="p-bar"></div><div class="p-bar"></div>
+    </div>
+  </div>
+  <div class="chat-area" id="chat-area"></div>
+</div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+  const heartsBox = document.getElementById('hearts');
+  setInterval(() => {
+    const h = document.createElement('div');
+    h.className = 'heart';
+    h.innerText = ['❤️','💞','💖','💗','✨'][Math.floor(Math.random()*5)];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.animationDuration = (4 + Math.random()*5) + 's';
+    h.style.fontSize = (14 + Math.random()*16) + 'px';
+    heartsBox.appendChild(h);
+    setTimeout(() => h.remove(), 9000);
+  }, 550);
+
+  const homeVideos = ['28aAnQxKDts', '-vbHDgRK7U4'];
+  let currentHomeIdx = 0;
+  let inWizard = false;
+  let player;
+
+  function onYouTubeIframeAPIReady() {
+    if (typeof YT === 'undefined' || !YT.Player) return;
+    player = new YT.Player('yt-player', {
+      videoId: homeVideos[0],
+      playerVars: { autoplay: 1, controls: 0, mute: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+      events: {
+        'onReady': e => e.target.playVideo(),
+        'onStateChange': e => {
+          if (e.data === YT.PlayerState.ENDED) {
+            if (!inWizard) {
+              currentHomeIdx = (currentHomeIdx + 1) % homeVideos.length;
+              player.loadVideoById(homeVideos[currentHomeIdx]);
+            } else {
+              player.loadVideoById('jy3mLaSXF6g');
+            }
+          }
+        }
+      }
+    });
+  }
+
+  function toggleLang() {
+    const m = document.getElementById('lang-menu');
+    m.style.display = m.style.display === 'block' ? 'none' : 'block';
+  }
+  function setLang(l) {
+    document.getElementById('lang-btn').innerText = l;
+    document.getElementById('lang-menu').style.display = 'none';
+  }
+
+  function goHome() {
+    inWizard = false;
+    document.getElementById('wizard-screen').style.display = 'none';
+    document.getElementById('home-screen').style.display = 'flex';
+    document.getElementById('center-title').style.display = 'none';
+    document.getElementById('left-nav-btn').innerText = '←';
+    if (player && player.loadVideoById) player.loadVideoById(homeVideos[0]);
+  }
+
+  const formData = {
+    name: '', birthday: '', first_meet: '', color: 'Pushti',
+    effect: 'Ipak', quote: '', video_url: '', photos: [], letter: '', secret: ''
+  };
+
+  function setProgress(step) {
+    document.getElementById('step-counter').innerText = `${step}/9`;
+    document.querySelectorAll('.p-bar').forEach((b, i) => b.classList.toggle('active', i < step));
+  }
+
+  const chat = document.getElementById('chat-area');
+  function addLeft(html) {
+    const d = document.createElement('div'); d.className = 'msg-left'; d.innerHTML = html;
+    chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
+  }
+  function addRight(text) {
+    const d = document.createElement('div'); d.className = 'msg-right'; d.innerText = text;
+    chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
+  }
+
+  function startWizard() {
+    inWizard = true;
+    document.getElementById('home-screen').style.display = 'none';
+    document.getElementById('wizard-screen').style.display = 'flex';
+    document.getElementById('center-title').style.display = 'block';
+    document.getElementById('left-nav-btn').innerText = '🏠';
+    if (player && player.loadVideoById) player.loadVideoById('jy3mLaSXF6g');
+    chat.innerHTML = '';
+    step1();
+  }
+
+  function step1() {
+    setProgress(1);
+    addLeft(`Salom! Bu sahifa kimga atalgan? Ismini yozing 💌
+      <div class="input-box">
+        <input id="inp-name" placeholder="Masalan: Falonchixon sevgilim">
+        <button class="send-btn" onclick="submitName()">➤</button>
+      </div>`);
+  }
+  function submitName() {
+    const val = document.getElementById('inp-name').value.trim();
+    if (!val) return;
+    formData.name = val;
+    addRight(val);
+    step2();
+  }
+
+  const months = ["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"];
+  function buildSelectOptions(from, to) {
+    let s = ''; for (let i = from; i <= to; i++) s += `<option value="${i}">${i}</option>`; return s;
+  }
+  function step2() {
+    setProgress(2);
+    const mOpts = months.map(m => `<option value="${m}">${m}</option>`).join('');
+    addLeft(`Chiroyli ism ✨ <b>${formData.name}</b> ning tug'ilgan kuni qachon? Sahifa faqat shu sana bilan ochiladi 🔒
+      <div class="date-grid" style="margin-top:8px;">
+        <select id="b-day">${buildSelectOptions(1, 31)}</select>
+        <select id="b-month">${mOpts}</select>
+        <select id="b-year">${buildSelectOptions(2000, 2016)}</select>
+      </div>
+      <div class="btn-row"><button class="btn-sm btn-pink" onclick="submitBirthday()">Tayyor</button></div>`);
+  }
+  function submitBirthday() {
+    const d = document.getElementById('b-day').value;
+    const m = document.getElementById('b-month').value;
+    const y = document.getElementById('b-year').value;
+    formData.birthday = `${d} ${m} ${y}`;
+    addLeft(`📅 ${formData.birthday}`);
+    step3();
+  }
+
+  function step3() {
+    setProgress(3);
+    const mOpts = months.map(m => `<option value="${m}">${m}</option>`).join('');
+    addLeft(`Birinchi marta qachon uchrashgansiz? 💞 Sahifada necha kundan beri birga ekaningiz chiqadi
+      <div class="date-grid" style="margin-top:8px;">
+        <select id="m-day">${buildSelectOptions(1, 31)}</select>
+        <select id="m-month">${mOpts}</select>
+        <select id="m-year">${buildSelectOptions(2000, 2026)}</select>
+      </div>
+      <div class="btn-row">
+        <button class="btn-sm btn-ghost" onclick="skipMeet()">Kerak emas</button>
+        <button class="btn-sm btn-pink" onclick="submitMeet()">Tayyor</button>
+      </div>`);
+  }
+  function skipMeet() { formData.first_meet = 'Kiritilmagan'; step4(); }
+  function submitMeet() {
+    const d = document.getElementById('m-day').value;
+    const m = document.getElementById('m-month').value;
+    const y = document.getElementById('m-year').value;
+    formData.first_meet = `${y} ${m} ${d}`;
+    addLeft(`💞 ${formData.first_meet}`);
+    step4();
+  }
+
+  function step4() {
+    setProgress(4);
+    addLeft(`Endi sahifani tanlang:
+      <div style="margin-top:8px; font-size:13px;">Rang:</div>
+      <div class="colors-row">
+        <div class="color-dot selected" style="background:#ff4d94;" onclick="pickColor(this,'Pushti')"></div>
+        <div class="color-dot" style="background:#3399ff;" onclick="pickColor(this,'Ko\\'k')"></div>
+        <div class="color-dot" style="background:#9b59b6;" onclick="pickColor(this,'Binafsha')"></div>
+        <div class="color-dot" style="background:#2ecc71;" onclick="pickColor(this,'Yashil')"></div>
+      </div>
+      <div style="margin-top:8px; font-size:13px;">Effekt:</div>
+      <div class="effects-grid">
+        <div class="effect-card eff-ipak selected" onclick="pickEff(this,'Ipak')">Ipak</div>
+        <div class="effect-card eff-sam" onclick="pickEff(this,'Sham nuri')">Sham nuri</div>
+        <div class="effect-card eff-oltin" onclick="pickEff(this,'Oltin barglar')">Oltin barglar</div>
+        <div class="effect-card eff-marmar" onclick="pickEff(this,'Marmar')">Marmar</div>
+        <div class="effect-card eff-yulduz" onclick="pickEff(this,'Yulduzlar')">Yulduzlar</div>
+        <div class="effect-card eff-atirgul" onclick="pickEff(this,'Atirgullar')">Atirgullar</div>
+      </div>
+      <div class="btn-row"><button class="btn-sm btn-pink" onclick="submitEffect()">Davom etish →</button></div>`);
+  }
+  function pickColor(el, c) {
+    document.querySelectorAll('.color-dot').forEach(x => x.classList.remove('selected'));
+    el.classList.add('selected'); formData.color = c;
+  }
+  function pickEff(el, e) {
+    document.querySelectorAll('.effect-card').forEach(x => x.classList.remove('selected'));
+    el.classList.add('selected'); formData.effect = e;
+  }
+  function submitEffect() {
+    addLeft(`✨ Tanlandi: ${formData.color} | ${formData.effect}`);
+    step5();
+  }
+
+  function step5() {
+    setProgress(5);
+    addRight("Ismi ostida qaysi gap tursin?");
+    const quotes = [
+      "Hayotimdagi eng chiroyli voqea",
+      "Kunimni yoritgan quyoshim",
+      "Sizni har kuni qaytadan sevib qolaman",
+      "Duolarimning ijobati",
+      "Yuragimning egasi",
+      "Mening baxtim - siz"
+    ];
+    const chips = quotes.map((q, i) => `<span class="quote-chip" onclick="selectQuote(QUOTE_LIST[${i}])">${q}</span>`).join('');
+    addLeft(`${chips}<span class="quote-chip" onclick="customQuote()">O'zim yozaman</span><div id="custom-q-area"></div>`);
+  }
+  const QUOTE_LIST = [
+    "Hayotimdagi eng chiroyli voqea",
+    "Kunimni yoritgan quyoshim",
+    "Sizni har kuni qaytadan sevib qolaman",
+    "Duolarimning ijobati",
+    "Yuragimning egasi",
+    "Mening baxtim - siz"
+  ];
+  function selectQuote(q) { formData.quote = q; addRight(q); step6(); }
+  function customQuote() {
+    document.getElementById('custom-q-area').innerHTML = `
+      <div class="input-box" style="margin-top:8px;">
+        <input id="inp-custom-q" placeholder="O'zingiz yozing...">
+        <button class="send-btn" onclick="selectQuote(document.getElementById('inp-custom-q').value.trim() || 'Sevgilim')">➤</button>
+      </div>`;
+  }
+
+  function step6() {
+    setProgress(6);
+    addLeft(`Qaysi video sizlarning hikoyangiz? 🎬<br>O'z videongiz YouTube havolasini joylang:
+      <div class="input-box" style="margin-top:8px;">
+        <input id="inp-video" placeholder="https://youtube.com/...">
+      </div>
+      <div class="btn-row"><button class="btn-sm btn-pink" onclick="submitVideo()">Davom etish →</button></div>`);
+  }
+  function submitVideo() {
+    formData.video_url = document.getElementById('inp-video').value.trim();
+    step7();
+  }
+
+  function step7() {
+    setProgress(7);
+    addLeft(`Rasm tanlash (5 tagacha):
+      <input type="file" id="inp-photos" accept="image/*" multiple style="margin-top:8px; width:100%;">
+      <div class="btn-row">
+        <button class="btn-sm btn-ghost" onclick="step8()">Kerak emas</button>
+        <button class="btn-sm btn-pink" onclick="submitPhotos()">Davom etish →</button>
+      </div>`);
+  }
+  function submitPhotos() {
+    const files = document.getElementById('inp-photos').files;
+    const picked = Array.from(files).slice(0, 5);
+    formData.photos = [];
+    if (picked.length === 0) { step8(); return; }
+    let done = 0;
+    picked.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        formData.photos.push(e.target.result);
+        done++;
+        if (done === picked.length) step8();
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function step8() {
+    setProgress(8);
+    addLeft(`Va oxirgisi - xatingiz faqat <b>${formData.name}</b> o'qiydigan:
+      <textarea id="inp-letter" class="long-textarea" maxlength="1500" oninput="document.getElementById('cnt').innerText=this.value.length+'/1500'"></textarea>
+      <div style="text-align:right; font-size:12px; color:#ccc;" id="cnt">0/1500</div>
+      <div class="btn-row"><button class="btn-sm btn-pink" onclick="submitLetter()">Tayyor</button></div>`);
+  }
+  function submitLetter() {
+    formData.letter = document.getElementById('inp-letter').value.trim();
+    step9();
+  }
+
+  function step9() {
+    setProgress(9);
+    addLeft(`Oxirgi bitta sirli gap qoldiramizmi?
+      <div class="input-box" style="margin-top:8px;">
+        <input id="inp-secret" placeholder="Sirli gap...">
+      </div>
+      <div class="btn-row"><button class="btn-sm btn-pink" onclick="finishAll()">Tayyor</button></div>`);
+  }
+
+  async function finishAll() {
+    formData.secret = document.getElementById('inp-secret').value.trim();
+    let res, data;
+    try {
+      res = await fetch('/api/create', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(formData)
+      });
+      data = await res.json();
+    } catch (err) {
+      addLeft(`<span style="color:#ff8080;">Xatolik yuz berdi, qayta urinib ko'ring.</span>`);
+      return;
+    }
+    if (!data || !data.id) {
+      addLeft(`<span style="color:#ff8080;">Sahifa yaratilmadi.</span>`);
+      return;
+    }
+    const link = window.location.origin + '/page/' + data.id;
+    addLeft(`<div class="preview-box">
+      <div class="preview-name">${formData.name}</div>
+      <div style="font-style:italic; color:#ffd1e3; margin-bottom:10px;">"${formData.quote}"</div>
+      <div style="font-size:12px; color:#bbb; margin-bottom:12px;">Sahifangiz tayyor! ✨</div>
+      <button class="btn-sm btn-pink" style="width:100%;" onclick="navigator.clipboard.writeText('${link}'); alert('Havola nusxalandi!');">Havolani olish</button>
+      <a href="${link}" target="_blank" style="display:block; margin-top:10px; color:#8fd3ff; font-size:13px;">Sahifani ochish →</a>
+    </div>`);
+  }
+</script>
+</body>
+</html>
